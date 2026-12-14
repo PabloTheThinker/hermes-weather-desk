@@ -1,6 +1,6 @@
-# hermes-weather-desk
+# Hermes Weather Desk
 
-**Hermes Weather Desk** — live weather map, consent location push, and short-range forecast for any operator.
+Live weather map, consent location push, and short-range forecast for any Hermes Agent operator.
 
 Brand-neutral. No vendor chrome. Works with [Hermes Agent](https://hermes-agent.nousresearch.com/docs).
 
