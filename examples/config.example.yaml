@@ -1,0 +1,33 @@
+# Example config — copy to config.yaml and edit.
+# Never commit real home addresses.
+
+server:
+  host: "127.0.0.1"
+  port: 3215
+  # Optional shared secret for POST /api/locate (OwnTracks / Shortcuts)
+  locate_token: "change-me"
+
+site:
+  # YOUR site pin (operator-private). City-level OK.
+  lat: 0.0
+  lon: 0.0
+  label: "Home"
+  # Optional work pin
+  work:
+    lat: 0.0
+    lon: 0.0
+    label: "Work"
+
+map:
+  # Brand-neutral defaults (override in private forks)
+  theme: "neutral"   # neutral | dark
+  basemap: "satellite"  # satellite | osm
+  rainviewer_max_native_zoom: 7
+
+forecast:
+  provider: "open-meteo"
+  hours: 12
+
+privacy:
+  allow_browser_locate: true
+  store_locate: true   # writes state/locate.json locally
