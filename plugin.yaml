@@ -1,0 +1,54 @@
+name: hermes-weather-desk
+version: "0.1.0"
+manifest_version: 2
+api_version: 1
+description: >-
+  Hermes Weather Desk — live forecast, consent locate status, and optional
+  local map-server bridge for Hermes Agent. Brand-neutral; configure your own site pin.
+author: "PabloTheThinker"
+license: MIT
+homepage: https://github.com/PabloTheThinker/hermes-weather-desk
+tags: [weather, forecast, map, locate, environment]
+provides_tools:
+  - weather_forecast
+  - weather_locate_status
+  - weather_desk_status
+  - weather_desk_refresh
+provides_hooks: []
+# Users set their own site; no private defaults.
+config_schema:
+  site_lat:
+    type: float
+    default: 0.0
+    description: "Latitude of your site pin (required for forecast)"
+  site_lon:
+    type: float
+    default: 0.0
+    description: "Longitude of your site pin (required for forecast)"
+  site_label:
+    type: str
+    default: "Home"
+    description: "Short label for your site (shown in tool replies)"
+  temperature_unit:
+    type: str
+    default: "fahrenheit"
+    description: "fahrenheit or celsius"
+  wind_unit:
+    type: str
+    default: "mph"
+    description: "mph or kmh"
+  forecast_hours:
+    type: int
+    default: 12
+    description: "Hours of hourly forecast to return (1–48)"
+  base_url:
+    type: str
+    default: "http://127.0.0.1:3215"
+    description: "Optional local Weather Desk HTTP server (map/locate SSE)"
+  locate_token:
+    type: secret
+    description: "Optional Bearer token for POST locate (never commit this)"
+  allow_live_coords_in_replies:
+    type: bool
+    default: false
+    description: "If false, locate tool returns coarse freshness only (no lat/lon to chat)"

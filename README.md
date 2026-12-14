@@ -1,61 +1,79 @@
 # Hermes Weather Desk
 
-Live weather map, consent location push, and short-range forecast for any Hermes Agent operator.
+Live weather **forecast**, optional **consent locate**, and optional **map server** for [Hermes Agent](https://hermes-agent.nousresearch.com/docs) — also usable by any agent over HTTP.
 
-Brand-neutral. No vendor chrome. Works with [Hermes Agent](https://hermes-agent.nousresearch.com/docs).
+Brand-neutral. **No vendor chrome. No private home data in this repo.** You configure your own site pin.
 
-## What it is
-
-| Piece | Job |
-|-------|-----|
-| **Map UI** | Satellite + radar + NWS alerts + storm track projections (mobile-first) |
-| **Locate API** | Consent GPS push from phone (browser / Shortcut / OwnTracks) + SSE live updates |
-| **Forecast API** | Open-Meteo 12h prediction brief (precip odds, thunderstorm risk) |
-| **Hermes skill** | Agent runbook: refresh map, read forecast, page human on severe |
-
-House-private installs (custom colors, home secrets, Tailscale Serve) are **out of tree** — see your own vault. This repo ships defaults only.
-
-## Quick start
+## Install (Hermes plugin)
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+hermes plugins install PabloTheThinker/hermes-weather-desk
+hermes plugins enable hermes-weather-desk
+hermes plugins config hermes-weather-desk   # set YOUR site_lat / site_lon
+```
+
+Local/dev:
+
+```bash
+ln -s "$(pwd)" "$HERMES_HOME/plugins/hermes-weather-desk"
+hermes plugins enable hermes-weather-desk
+hermes plugins doctor hermes-weather-desk
+```
+
+## What the agent gets
+
+| Tool | Job |
+|------|-----|
+| `weather_forecast` | Open-Meteo prediction (headline, precip odds, storm risk) |
+| `weather_locate_status` | Consent locate freshness from optional local server |
+| `weather_desk_status` | Config + map-server health |
+| `weather_desk_refresh` | Regenerate live map via local server |
+
+Bundled skill under `skills/hermes-weather-desk/`.
+
+## Configuration
+
+See [docs/CONFIGURATION.md](docs/CONFIGURATION.md). Forecast **refuses** the default `0,0` pin — every user must set their own coordinates.
+
+## Optional local map / locate server
+
+Forecast tools work **without** a local server. For the interactive map + GPS push + SSE:
+
+```bash
 pip install -e .
-cp examples/config.example.yaml config.yaml   # set lat/lon for YOUR site
-weatherdesk serve --config config.yaml           # http://127.0.0.1:3215/
+cp examples/config.example.yaml config.yaml   # your lat/lon only
+weatherdesk serve --config config.yaml        # http://127.0.0.1:3215/
 ```
 
-Open the URL on your phone (same LAN or Tailscale). Tap **◎** to share GPS (browser prompt).
+Prefer localhost + Tailscale Serve (not a public Funnel) for locate.
 
-## HTTP API
-
-| Method | Path | Notes |
-|--------|------|-------|
-| GET | `/` | → live map |
-| GET/POST | `/api/locate` | latest fix / push fix (`lat`,`lon`, optional `accuracy_m`,`source`,`device`) |
-| GET | `/api/locate/stream` | **SSE** — `data: {json}` on each push |
-| POST | `/api/owntracks` | OwnTracks HTTP compatible |
-| GET | `/api/forecast` | Open-Meteo prediction JSON |
-| GET | `/api/refresh` | regenerate map artifacts |
-
-Auth for POST: `Authorization: Bearer <token>` (see `config.yaml`). Browser same-origin posts allowed when enabled.
-
-## Hermes skill
-
-Copy `skill/hermes-weather-desk/` into your Hermes skills tree (or `hermes skills install` when published).
-
-```text
-Use when: weather, radar, tornado/track, local forecast, phone locate on the desk map.
-```
+HTTP API details: [docs/API.md](docs/API.md).
 
 ## Privacy
 
-- Location is **opt-in** (user grants GPS).
-- Do not bind this to the public internet without auth; prefer localhost + Tailscale Serve (not Funnel) or a reverse proxy with TLS + token.
-- Never commit real home addresses or live coordinates.
+- Locate is **opt-in** push (browser / Shortcut / OwnTracks).
+- Default: tools **omit live lat/lon** from chat replies.
+- Never commit `config.yaml`, tokens, or real addresses.
+- This repository is scrubbed of personal pins and house branding.
 
-## Status
+## Layout
 
-v0 — extracted from a private Environment Desk build; public remake in progress.
+```
+plugin.yaml          # Hermes manifest + config_schema
+__init__.py          # register(ctx)
+schemas.py / tools.py
+skills/hermes-weather-desk/
+docs/ CONFIGURATION.md API.md
+examples/config.example.yaml
+src/weatherdesk/     # CLI package
+```
+
+## Validate
+
+```bash
+hermes plugins validate .
+hermes plugins doctor .
+```
 
 ## License
 
