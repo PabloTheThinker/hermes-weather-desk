@@ -85,3 +85,17 @@ WEATHER_HISTORY_STATUS = {
     },
 }
 
+WEATHER_STORMS = {
+    "name": "weather_storms",
+    "description": (
+        "Active NHC tropical cyclones (CurrentStorms.json) plus optional short-range "
+        "motion. Names/intensity only unless allow_live_coords_in_replies. "
+        "For map cones, run the local weatherdesk serve."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+    },
+}
+

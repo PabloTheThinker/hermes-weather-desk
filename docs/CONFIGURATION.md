@@ -1,6 +1,7 @@
 # Configuration
 
 Hermes Weather Desk is **config-driven**. There are no private home pins in the repo.
+You only need: **your location(s)** (+ optional places to follow).
 
 ## Hermes Agent (primary)
 
@@ -10,19 +11,17 @@ hermes plugins enable hermes-weather-desk
 hermes plugins config hermes-weather-desk
 ```
 
-Set at least:
-
 | Key | Meaning |
 |-----|---------|
-| `site_lat` / `site_lon` | Your site pin (required for forecast) |
-| `site_label` | Short name, e.g. `Home` or `Shop` |
+| `site_lat` / `site_lon` | Primary pin (required unless `sites_json`) |
+| `site_label` | Short name |
+| `sites_json` | Optional JSON array of all sites to follow |
 | `temperature_unit` | `fahrenheit` or `celsius` |
-| `forecast_hours` | Default hourly window (1–48) |
-| `base_url` | Optional local map/locate server |
-| `locate_token` | Secret — Bearer for POST locate |
-| `allow_live_coords_in_replies` | Default `false` (safer in chats) |
-
-Settings land under your Hermes `config.yaml`:
+| `forecast_hours` | Hourly window (1–48) |
+| `base_url` | Local map/locate/storms server |
+| `locate_token` | Secret Bearer for POST locate |
+| `allow_live_coords_in_replies` | Default `false` |
+| `history_keep_hours` / `history_max_mb` | Local Play retention |
 
 ```yaml
 plugins:
@@ -30,42 +29,46 @@ plugins:
     - hermes-weather-desk
   entries:
     hermes-weather-desk:
-      site_lat: 0.0        # YOUR lat
-      site_lon: 0.0        # YOUR lon
+      site_lat: 0.0
+      site_lon: 0.0
       site_label: Home
+      # sites_json: '[{"label":"Home","lat":0,"lon":0},{"label":"Work","lat":0,"lon":0}]'
       temperature_unit: fahrenheit
       base_url: http://127.0.0.1:3215
       allow_live_coords_in_replies: false
+      history_keep_hours: 2
+      history_max_mb: 256
 ```
 
-Or via env (optional overrides for automation):
+Env overrides (server / automation):
 
 ```bash
 export WEATHER_DESK_LAT=...
 export WEATHER_DESK_LON=...
+export WEATHER_DESK_LABEL=Home
+export WEATHER_DESK_LOCATE_TOKEN=...
 ```
 
-(Env bridge can be added later; prefer `hermes plugins config`.)
+## Standalone YAML (map server)
 
-## Any AI agent (HTTP / OpenAPI style)
+```bash
+cp examples/config.example.yaml config.yaml
+# edit sites — never commit config.yaml
+weatherdesk serve --config config.yaml
+```
 
-Run the optional desk server and call the same REST/SSE surface:
+Key blocks: `sites`, `server`, `map`, `forecast`, `privacy`, `history`.
+
+## HTTP surface (any agent)
 
 | Method | Path | Purpose |
 |--------|------|---------|
+| GET | `/` | Interactive map |
 | GET | `/api/forecast` | Prediction JSON |
 | GET/POST | `/api/locate` | Consent locate |
 | GET | `/api/locate/stream` | SSE live locate |
 | GET | `/api/refresh` | Regenerate map |
+| GET | `/api/history` | Replay retention stats |
+| GET | `/api/storms` | Active NHC storms |
 
-Point Claude/Cursor/MCP wrappers at `base_url`. Auth POST locate with `Authorization: Bearer <token>`.
-
-## Standalone YAML (server)
-
-```bash
-cp examples/config.example.yaml config.yaml
-# edit lat/lon — never commit config.yaml
-weatherdesk serve --config config.yaml
-```
-
-`config.yaml` is gitignored.
+Auth POST locate with `Authorization: Bearer <token>`.

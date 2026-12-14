@@ -1,35 +1,44 @@
 name: hermes-weather-desk
-version: "0.1.0"
+version: "0.2.0"
 manifest_version: 2
 api_version: 1
 description: >-
-  Hermes Weather Desk — live forecast, consent locate status, and optional
-  local map-server bridge for Hermes Agent. Brand-neutral; configure your own site pin.
+  Hermes Weather Desk — forecast, multi-site pins, consent locate, local map
+  server with radar Play/replay, severe tracks + NHC tropical storms.
+  Brand-neutral; you bring your own locations.
 author: "PabloTheThinker"
 license: MIT
 homepage: https://github.com/PabloTheThinker/hermes-weather-desk
-tags: [weather, forecast, map, locate, environment]
+tags: [weather, forecast, map, locate, hurricane, tornado, environment]
 provides_tools:
   - weather_forecast
   - weather_locate_status
   - weather_desk_status
   - weather_desk_refresh
   - weather_history_status
+  - weather_storms
 provides_hooks: []
-# Users set their own site; no private defaults.
+# Users set their own sites; no private defaults.
 config_schema:
   site_lat:
     type: float
     default: 0.0
-    description: "Latitude of your site pin (required for forecast)"
+    description: "Primary site latitude (required unless sites_json set)"
   site_lon:
     type: float
     default: 0.0
-    description: "Longitude of your site pin (required for forecast)"
+    description: "Primary site longitude"
   site_label:
     type: str
     default: "Home"
-    description: "Short label for your site (shown in tool replies)"
+    description: "Primary site short label"
+  sites_json:
+    type: str
+    default: ""
+    description: >-
+      Optional JSON array of extra/all sites, e.g.
+      [{"label":"Home","lat":0,"lon":0},{"label":"Work","lat":0,"lon":0}].
+      When set, overrides site_lat/lon for multi-site follow.
   temperature_unit:
     type: str
     default: "fahrenheit"
@@ -41,23 +50,23 @@ config_schema:
   forecast_hours:
     type: int
     default: 12
-    description: "Hours of hourly forecast to return (1–48)"
+    description: "Hours of hourly forecast (1–48)"
   base_url:
     type: str
     default: "http://127.0.0.1:3215"
-    description: "Optional local Weather Desk HTTP server (map/locate SSE)"
+    description: "Local Weather Desk HTTP server (map/locate/storms)"
   locate_token:
     type: secret
-    description: "Optional Bearer token for POST locate (never commit this)"
+    description: "Bearer token for POST locate (never commit)"
   allow_live_coords_in_replies:
     type: bool
     default: false
-    description: "If false, locate tool returns coarse freshness only (no lat/lon to chat)"
+    description: "If false, omit live lat/lon from chat tool replies"
   history_keep_hours:
     type: float
     default: 2.0
-    description: "Local Play/replay window in hours (0.5–24). Prunes older snapshots."
+    description: "Local Play window hours (0.5–24)"
   history_max_mb:
     type: float
     default: 256.0
-    description: "Max disk MB for local history; oldest snaps deleted first."
+    description: "Max disk MB for local history"

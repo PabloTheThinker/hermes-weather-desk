@@ -18,7 +18,7 @@ from . import schemas, tools
 logger = logging.getLogger(__name__)
 
 __plugin_name__ = "hermes-weather-desk"
-__plugin_version__ = "0.1.0"
+__plugin_version__ = "0.2.0"
 
 
 def register(ctx):
@@ -54,6 +54,12 @@ def register(ctx):
         toolset="hermes_weather_desk",
         schema=schemas.WEATHER_HISTORY_STATUS,
         handler=tools.handle_history_status,
+    )
+    ctx.register_tool(
+        name="weather_storms",
+        toolset="hermes_weather_desk",
+        schema=schemas.WEATHER_STORMS,
+        handler=tools.handle_storms,
     )
 
     # Bundle skill if host supports it

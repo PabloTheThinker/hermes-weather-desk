@@ -1,4 +1,4 @@
-# Example only — copy to config.yaml and edit.
+# Example only — copy to config.yaml and edit YOUR sites.
 # NEVER commit real home addresses or live coordinates.
 
 server:
@@ -6,15 +6,24 @@ server:
   port: 3215
   locate_token: "change-me"
 
-site:
-  lat: 0.0
-  lon: 0.0
-  label: "Home"
+# One or more places to follow — required for map + forecast
+sites:
+  - label: Home
+    lat: 0.0
+    lon: 0.0
+  # - label: Work
+  #   lat: 0.0
+  #   lon: 0.0
+
+data_dir: data
 
 map:
-  theme: "neutral"
+  theme: "neutral"          # neutral | dark-amber
   basemap: "satellite"
   rainviewer_max_native_zoom: 7
+  show_hurricanes: true
+  show_severe_tracks: true
+  show_radar: true
 
 forecast:
   provider: "open-meteo"
@@ -29,6 +38,6 @@ privacy:
 
 history:
   enabled: true
-  keep_hours: 2
+  keep_hours: 2             # Play window: 0.5 / 1 / 2 / …
   max_mb: 256
   save_stills: false

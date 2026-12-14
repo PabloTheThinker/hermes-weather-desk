@@ -34,6 +34,31 @@ WMO = {
 }
 
 
+def _sites_from_cfg(cfg: dict) -> list[dict]:
+    raw = (cfg.get("sites_json") or "").strip()
+    if raw:
+        try:
+            arr = json.loads(raw)
+            out = []
+            for s in arr:
+                lat, lon = float(s.get("lat") or 0), float(s.get("lon") or 0)
+                if lat == 0.0 and lon == 0.0:
+                    continue
+                out.append({"label": str(s.get("label") or "Site"), "lat": lat, "lon": lon})
+            if out:
+                return out
+        except Exception:
+            pass
+    lat, lon = cfg.get("site_lat"), cfg.get("site_lon")
+    try:
+        lat_f, lon_f = float(lat or 0), float(lon or 0)
+    except (TypeError, ValueError):
+        return []
+    if lat_f == 0.0 and lon_f == 0.0:
+        return []
+    return [{"label": str(cfg.get("site_label") or "Home"), "lat": lat_f, "lon": lon_f}]
+
+
 def bind_ctx(ctx) -> None:
     global _ctx
     _ctx = ctx
@@ -88,18 +113,22 @@ def handle_forecast(params: dict, **kwargs) -> str:
     cfg = _cfg()
     lat = params.get("lat")
     lon = params.get("lon")
+    label = str(cfg.get("site_label") or "Home")
     if lat is None or lon is None:
-        lat = cfg.get("site_lat")
-        lon = cfg.get("site_lon")
-    if lat is None or lon is None:
-        return _err("Set site_lat and site_lon via: hermes plugins config hermes-weather-desk")
+        sites = _sites_from_cfg(cfg)
+        if not sites:
+            return _err(
+                "Configure sites via: hermes plugins config hermes-weather-desk "
+                "(site_lat/site_lon or sites_json)"
+            )
+        lat, lon, label = sites[0]["lat"], sites[0]["lon"], sites[0]["label"]
     try:
         lat_f = float(lat)
         lon_f = float(lon)
     except (TypeError, ValueError):
-        return _err("Set site_lat and site_lon via: hermes plugins config hermes-weather-desk")
+        return _err("Configure site_lat/site_lon or sites_json first")
     if lat_f == 0.0 and lon_f == 0.0:
-        return _err("site_lat/site_lon still at 0,0 — configure your own pin first")
+        return _err("site still at 0,0 — set your own pin(s) first")
 
     hours = int(params.get("hours") or cfg.get("forecast_hours") or 12)
     hours = max(1, min(48, hours))
@@ -165,7 +194,6 @@ def handle_forecast(params: dict, **kwargs) -> str:
     else:
         headline = f"Quieter stretch — low precip odds next {hours}h"
 
-    label = str(cfg.get("site_label") or "Home")
     allow_coords = bool(cfg.get("allow_live_coords_in_replies"))
     payload = {
         "provider": "open-meteo",
@@ -304,3 +332,58 @@ def handle_history_status(params: dict, **kwargs) -> str:
             "hint": "Play on the map scrubs radar + nearest saved track inside this window",
         }
     )
+
+
+def handle_storms(params: dict, **kwargs) -> str:
+    del params, kwargs
+    cfg = _cfg()
+    allow = bool(cfg.get("allow_live_coords_in_replies"))
+    try:
+        from weatherdesk.tracks import fetch_nhc_active_storms, short_range_from_nhc_motion
+    except Exception:
+        # Fallback: inline fetch
+        try:
+            status, data = _http_json("https://www.nhc.noaa.gov/CurrentStorms.json")
+        except Exception as e:
+            return _err(f"NHC fetch failed: {e}")
+        if status != 200 or not isinstance(data, dict):
+            return _err(f"NHC HTTP {status}")
+        storms = []
+        for s in data.get("activeStorms") or []:
+            row = {
+                "id": s.get("id"),
+                "name": s.get("name"),
+                "classification": s.get("classification"),
+                "intensity_kt": s.get("intensity"),
+                "movement_dir": s.get("movementDir"),
+                "movement_speed_kt": s.get("movementSpeed"),
+            }
+            if allow:
+                row["lat"] = s.get("latitudeNumeric")
+                row["lon"] = s.get("longitudeNumeric")
+            storms.append(row)
+        return _ok({"count": len(storms), "storms": storms, "source": "nhc.CurrentStorms.json"})
+
+    try:
+        storms = fetch_nhc_active_storms()
+    except Exception as e:
+        return _err(f"NHC fetch failed: {e}")
+    out = []
+    for s in storms:
+        row = {
+            "id": s.get("id"),
+            "name": s.get("name"),
+            "classification": s.get("classification"),
+            "intensity_kt": s.get("intensity_kt"),
+            "movement_dir": s.get("movement_dir"),
+            "movement_speed_kt": s.get("movement_speed_kt"),
+            "advisory_url": s.get("advisory_url"),
+        }
+        if allow:
+            row["lat"] = s.get("lat")
+            row["lon"] = s.get("lon")
+            tr = short_range_from_nhc_motion(s)
+            if tr:
+                row["short_track_hours"] = [p.get("t_hour") for p in tr.get("points") or []]
+        out.append(row)
+    return _ok({"count": len(out), "storms": out, "source": "nhc.CurrentStorms.json"})

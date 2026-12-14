@@ -50,6 +50,15 @@ Anchors to fresh phone locate when available, else configured site pin.
 
 ### `GET /api/refresh`
 
-Regenerate static `weather-live.html` / still image.
+Regenerate interactive map HTML under `data/map/`.
+
+### `GET /api/history`
+
+Local Play retention: `keep_hours`, `max_mb`, snapshot counts (no coordinates).
+
+### `GET /api/storms`
+
+Active NHC tropical cyclones from `CurrentStorms.json`.
 
 Radar: RainViewer with `maxNativeZoom: 7` (public tiles above z7 are placeholders).
+Storm track design: [STORM-TRACKS.md](STORM-TRACKS.md).
