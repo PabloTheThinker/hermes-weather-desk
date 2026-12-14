@@ -6,7 +6,7 @@ import sys
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="envdesk", description="hermes-envdesk")
+    ap = argparse.ArgumentParser(prog="weatherdesk", description="hermes-weather-desk")
     sub = ap.add_subparsers(dest="cmd")
     p_serve = sub.add_parser("serve", help="Serve map + locate + forecast APIs")
     p_serve.add_argument("--config", default="config.yaml")
@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.cmd == "version" or args.cmd is None:
-        from envdesk import __version__
+        from weatherdesk import __version__
 
         print(__version__)
         if args.cmd is None:
@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "serve":
         print(
-            "envdesk serve: public server module is scaffolding in this repo.\n"
+            "weatherdesk serve: public server module is scaffolding in this repo.\n"
             "House installs currently use the private Environment Desk scripts;\n"
             "API contract is documented in README.md.",
             file=sys.stderr,

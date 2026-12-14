@@ -1,9 +1,9 @@
-name: hermes-envdesk
+name: hermes-weather-desk
 description: "Use for live weather map, forecast, consent locate with Hermes."
 version: "0.1.0"
 ---
 
-# hermes-envdesk
+# hermes-weather-desk
 
 Live Environment Desk for Hermes: radar/alerts/tracks map, Open-Meteo forecast, consent GPS locate.
 
@@ -15,7 +15,7 @@ Live Environment Desk for Hermes: radar/alerts/tracks map, Open-Meteo forecast, 
 
 ## Procedure
 
-1. Ensure `envdesk serve` is running (or start it): `envdesk serve --config config.yaml`
+1. Ensure `weatherdesk serve` is running (or start it): `weatherdesk serve --config config.yaml`
 2. Forecast: `GET /api/forecast` — lead with `headline`, then next hours
 3. Live map: open the configured base URL; regenerate with `GET /api/refresh` or `envdesk refresh`
 4. Locate: only with operator consent — never invent coordinates; read `GET /api/locate`

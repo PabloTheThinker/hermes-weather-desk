@@ -1,6 +1,6 @@
-# hermes-envdesk
+# hermes-weather-desk
 
-**Environment Desk for Hermes Agent** — live weather map, consent location push, and short-range forecast for any operator.
+**Hermes Weather Desk** — live weather map, consent location push, and short-range forecast for any operator.
 
 Brand-neutral. No vendor chrome. Works with [Hermes Agent](https://hermes-agent.nousresearch.com/docs).
 
@@ -21,7 +21,7 @@ House-private installs (custom colors, home secrets, Tailscale Serve) are **out 
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 cp examples/config.example.yaml config.yaml   # set lat/lon for YOUR site
-envdesk serve --config config.yaml           # http://127.0.0.1:3215/
+weatherdesk serve --config config.yaml           # http://127.0.0.1:3215/
 ```
 
 Open the URL on your phone (same LAN or Tailscale). Tap **◎** to share GPS (browser prompt).
@@ -41,7 +41,7 @@ Auth for POST: `Authorization: Bearer <token>` (see `config.yaml`). Browser same
 
 ## Hermes skill
 
-Copy `skill/hermes-envdesk/` into your Hermes skills tree (or `hermes skills install` when published).
+Copy `skill/hermes-weather-desk/` into your Hermes skills tree (or `hermes skills install` when published).
 
 ```text
 Use when: weather, radar, tornado/track, local forecast, phone locate on the desk map.
