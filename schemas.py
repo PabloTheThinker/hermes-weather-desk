@@ -66,3 +66,22 @@ WEATHER_DESK_REFRESH = {
         "required": [],
     },
 }
+
+WEATHER_HISTORY_STATUS = {
+    "name": "weather_history_status",
+    "description": (
+        "Report local Play/replay history retention: kept snapshots, window hours, "
+        "disk use. Does not dump coordinates."
+    ),
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "hours": {
+                "type": "number",
+                "description": "Override window hours for the count (default from config).",
+            }
+        },
+        "required": [],
+    },
+}
+

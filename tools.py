@@ -258,3 +258,49 @@ def handle_desk_refresh(params: dict, **kwargs) -> str:
     except Exception as e:
         return _err(f"refresh failed — is weatherdesk serve running at {base}? {e}")
     return _ok({"http_status": status, "output_tail": (text or "")[-800:]})
+
+
+def handle_history_status(params: dict, **kwargs) -> str:
+    """Local replay history stats — no coordinate dump."""
+    del kwargs
+    cfg = _cfg()
+    hours = float(params.get("hours") or cfg.get("history_keep_hours") or 2.0)
+    max_mb = float(cfg.get("history_max_mb") or 256.0)
+    # Prefer optional local data dir next to plugin, else cwd/data
+    from pathlib import Path
+
+    roots = [
+        Path.cwd() / "data",
+        Path(__file__).resolve().parent / "data",
+    ]
+    root = next((r for r in roots if (r / "history").is_dir()), roots[0])
+    try:
+        from weatherdesk.history import list_snapshots, prune, window_for_play
+    except Exception:
+        # Plugin drop-in may not have package on path — soft report
+        hist = root / "history"
+        snaps = sorted(hist.glob("snap-*.json")) if hist.is_dir() else []
+        return _ok(
+            {
+                "enabled": True,
+                "keep_hours": hours,
+                "max_mb": max_mb,
+                "data_root": str(root),
+                "snapshots": len(snaps),
+                "note": "history module not importable in this process; counted files only",
+            }
+        )
+    prune(root, keep_hours=hours, max_mb=max_mb)
+    snaps = window_for_play(root, hours=hours)
+    return _ok(
+        {
+            "enabled": True,
+            "keep_hours": hours,
+            "max_mb": max_mb,
+            "data_root": str(root),
+            "snapshots_in_window": len(snaps),
+            "oldest_ts": snaps[0]["ts"] if snaps else None,
+            "newest_ts": snaps[-1]["ts"] if snaps else None,
+            "hint": "Play on the map scrubs radar + nearest saved track inside this window",
+        }
+    )

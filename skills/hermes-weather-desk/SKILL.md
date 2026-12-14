@@ -29,6 +29,7 @@ hermes plugins config hermes-weather-desk
 - `weather_locate_status` — consent locate freshness (coords omitted unless allowed)
 - `weather_desk_status` — config + optional map server health
 - `weather_desk_refresh` — regenerate map via local server
+- `weather_history_status` — local Play window / disk retention
 
 ## Privacy
 

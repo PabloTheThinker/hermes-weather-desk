@@ -6,6 +6,10 @@ dist/
 build/
 config.yaml
 state/
+data/
+history/
 *.jpg
+*.png
 .env
 .DS_Store
+*.log

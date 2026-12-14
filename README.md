@@ -1,6 +1,6 @@
 # Hermes Weather Desk
 
-Live weather **forecast**, optional **consent locate**, and optional **map server** for [Hermes Agent](https://hermes-agent.nousresearch.com/docs) — also usable by any agent over HTTP.
+Live weather **forecast**, optional **consent locate**, optional **map server**, and **local Play/replay history** for [Hermes Agent](https://hermes-agent.nousresearch.com/docs) — also usable by any agent over HTTP.
 
 Brand-neutral. **No vendor chrome. No private home data in this repo.** You configure your own site pin.
 
@@ -28,8 +28,19 @@ hermes plugins doctor hermes-weather-desk
 | `weather_locate_status` | Consent locate freshness from optional local server |
 | `weather_desk_status` | Config + map-server health |
 | `weather_desk_refresh` | Regenerate live map via local server |
+| `weather_history_status` | Local Play window: snapshot count / retention (no coords) |
 
 Bundled skill under `skills/hermes-weather-desk/`.
+
+## Play / history (your disk)
+
+**Play** scrubs the last **30 min → 2 h** (configurable) of radar + the nearest saved storm track.
+
+- Stored only under your `data/history/` (gitignored)
+- Cap with `history_keep_hours` + `history_max_mb` so disk stays bounded
+- Fresh installs start empty — nothing from other users
+
+Details: [docs/HISTORY.md](docs/HISTORY.md)
 
 ## Configuration
 
@@ -47,13 +58,13 @@ weatherdesk serve --config config.yaml        # http://127.0.0.1:3215/
 
 Prefer localhost + Tailscale Serve (not a public Funnel) for locate.
 
-HTTP API details: [docs/API.md](docs/API.md).
+HTTP API: [docs/API.md](docs/API.md) · Privacy checklist: [docs/PRIVACY.md](docs/PRIVACY.md)
 
 ## Privacy
 
 - Locate is **opt-in** push (browser / Shortcut / OwnTracks).
 - Default: tools **omit live lat/lon** from chat replies.
-- Never commit `config.yaml`, tokens, or real addresses.
+- Never commit `config.yaml`, `data/`, tokens, or real addresses.
 - This repository is scrubbed of personal pins and house branding.
 
 ## Layout
@@ -63,9 +74,9 @@ plugin.yaml          # Hermes manifest + config_schema
 __init__.py          # register(ctx)
 schemas.py / tools.py
 skills/hermes-weather-desk/
-docs/ CONFIGURATION.md API.md
+docs/ CONFIGURATION · HISTORY · PRIVACY · API
 examples/config.example.yaml
-src/weatherdesk/     # CLI package
+src/weatherdesk/     # CLI + history module
 ```
 
 ## Validate

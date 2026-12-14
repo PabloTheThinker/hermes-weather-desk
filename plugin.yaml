@@ -14,6 +14,7 @@ provides_tools:
   - weather_locate_status
   - weather_desk_status
   - weather_desk_refresh
+  - weather_history_status
 provides_hooks: []
 # Users set their own site; no private defaults.
 config_schema:
@@ -52,3 +53,11 @@ config_schema:
     type: bool
     default: false
     description: "If false, locate tool returns coarse freshness only (no lat/lon to chat)"
+  history_keep_hours:
+    type: float
+    default: 2.0
+    description: "Local Play/replay window in hours (0.5–24). Prunes older snapshots."
+  history_max_mb:
+    type: float
+    default: 256.0
+    description: "Max disk MB for local history; oldest snaps deleted first."

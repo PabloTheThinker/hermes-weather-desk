@@ -26,3 +26,9 @@ privacy:
   allow_browser_locate: true
   store_locate: true
   allow_live_coords_in_replies: false
+
+history:
+  enabled: true
+  keep_hours: 2
+  max_mb: 256
+  save_stills: false

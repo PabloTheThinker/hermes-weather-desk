@@ -49,6 +49,12 @@ def register(ctx):
         schema=schemas.WEATHER_DESK_REFRESH,
         handler=tools.handle_desk_refresh,
     )
+    ctx.register_tool(
+        name="weather_history_status",
+        toolset="hermes_weather_desk",
+        schema=schemas.WEATHER_HISTORY_STATUS,
+        handler=tools.handle_history_status,
+    )
 
     # Bundle skill if host supports it
     skill_dir = Path(__file__).parent / "skills" / "hermes-weather-desk"
